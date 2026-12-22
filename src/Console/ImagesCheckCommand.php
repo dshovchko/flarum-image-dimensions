@@ -11,12 +11,12 @@ namespace DShovchko\ImagesChecker\Console;
 
 use Flarum\Console\AbstractCommand;
 use Flarum\Foundation\Config;
-use Flarum\Mail\Job\SendRawEmailJob;
 use Flarum\Post\CommentPost;
 use Flarum\Discussion\Discussion;
 use Flarum\Settings\SettingsRepositoryInterface;
 use Illuminate\Contracts\Queue\Queue;
 use Symfony\Component\Console\Input\InputOption;
+use DShovchko\ImagesChecker\Job\SendRawEmailJob;
 use DShovchko\ImagesChecker\Validators\ImageSizeValidator;
 use DShovchko\ImagesChecker\CheckLog;
 
@@ -46,7 +46,7 @@ class ImagesCheckCommand extends AbstractCommand
     /**
      * {@inheritdoc}
      */
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setName('image-dimensions:check')
@@ -64,12 +64,12 @@ class ImagesCheckCommand extends AbstractCommand
     /**
      * {@inheritdoc}
      */
-    protected function fire()
+    protected function fire(): int
     {
-        $this->process();
+        return $this->process();
     }
 
-    protected function process()
+    protected function process(): int
     {
         CheckLog::reset();
         $url = $this->config->url();
@@ -83,7 +83,7 @@ class ImagesCheckCommand extends AbstractCommand
             $chunkSize = $this->resolveChunkSize();
         } catch (\InvalidArgumentException $e) {
             $this->error($e->getMessage());
-            return;
+            return self::FAILURE;
         }
 
         if ($this->input->getOption('post')) {
@@ -91,14 +91,14 @@ class ImagesCheckCommand extends AbstractCommand
             $post = CommentPost::find($id);
             if ($post === null) {
                 $this->error(sprintf('comment post with id=%s not found', $id));
-                return;
+                return self::FAILURE;
             }
             $this->info(sprintf('<comment>processing only one post %s from the discussion %s</comment>'.PHP_EOL, $id, $post->discussion_id));
             $this->processCommentPost($post);
             $this->consoleReport();
             CheckLog::mergeLastBatch();
             $this->mailReport();
-            return;
+            return self::SUCCESS;
         }
 
         $discussionId = $this->input->getOption('discussion');
@@ -106,23 +106,23 @@ class ImagesCheckCommand extends AbstractCommand
 
         if ($discussionId && $runAll) {
             $this->error('Please provide either --discussion=<id> or --all, not both.');
-            return;
+            return self::FAILURE;
         }
 
         if ($discussionId) {
             $discussion = Discussion::find($discussionId);
             if ($discussion === null) {
                 $this->error(sprintf('discussion with id=%s not found', $discussionId));
-                return;
+                return self::FAILURE;
             }
             $this->processDiscussion($discussion);
             $this->mailReport();
-            return;
+            return self::SUCCESS;
         }
 
         if (!$runAll) {
             $this->error('You must specify either --discussion=<id>, --post=<id>, or --all to run this command.');
-            return;
+            return self::FAILURE;
         }
 
         Discussion::chunk($chunkSize, function ($discussions) {
@@ -132,6 +132,8 @@ class ImagesCheckCommand extends AbstractCommand
         });
 
         $this->mailReport();
+
+        return self::SUCCESS;
     }
 
     protected function processDiscussion(Discussion $discussion)
@@ -171,7 +173,7 @@ class ImagesCheckCommand extends AbstractCommand
 
     protected function checkPost(CommentPost $post)
     {
-        return $this->validator->checkContent($post->getParsedContentAttribute());
+        return $this->validator->checkContent((string) $post->getParsedContentAttribute());
     }
 
     protected function fixPost(CommentPost $post)
