@@ -15,18 +15,18 @@ class ScheduledImagesCheckCommand extends ImagesCheckCommand
         parent::__construct($validator, $queue, $settings, $config);
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         parent::configure();
         $this->setName('image-dimensions:scheduled-check')
              ->setDescription('Scheduled automatic check of post images (configured via admin panel)');
     }
 
-    protected function fire()
+    protected function fire(): int
     {
         if (!$this->isEnabled()) {
             $this->info('Scheduled image checks are disabled.');
-            return;
+            return self::SUCCESS;
         }
 
         $this->info('Running scheduled image dimensions check...');
@@ -46,8 +46,10 @@ class ScheduledImagesCheckCommand extends ImagesCheckCommand
             $this->input->setOption('full', true);
         }
 
-        $this->process();
+        $exitCode = $this->process();
         $this->info('Scheduled check completed.');
+
+        return $exitCode;
     }
 
     public function isEnabled(): bool

@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.0.0] - 2026-12-22
+- Update extension for Flarum 2.0 (`flarum/core: ^2.0`, PHP `^8.3`)
+- Migrate admin settings registration from `app.extensionData` to `Extend.Admin` (`flarum-webpack-config` v3, `flarum-tsconfig` v2)
+- Add internal `SendRawEmailJob` using `Illuminate\Contracts\Mail\Mailer::raw()` (replaces `SendRawEmailJob` removed from Flarum 2.0 core)
+- Update console commands (`configure(): void`, `fire(): int`) for Symfony Console 7 / PHP 8.3+ strict signatures
+
 ## [1.5.1] - 2025-11-27
 - Include compiled admin/forum JS bundles in tagged releases
 - Document release checklist to avoid missing assets

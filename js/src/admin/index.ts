@@ -1,15 +1,15 @@
 import app from 'flarum/admin/app';
+import Extend from 'flarum/common/extenders';
 
-app.initializers.add('dshovchko/flarum-image-dimensions', () => {
-  app.extensionData
-    .for('dshovchko-image-dimensions')
-    .registerSetting({
+export const extend = [
+  new Extend.Admin()
+    .setting(() => ({
       setting: 'dshovchko-image-dimensions.scheduled_enabled',
       type: 'boolean',
       label: app.translator.trans('dshovchko-image-dimensions.admin.scheduled_enabled_label'),
       help: app.translator.trans('dshovchko-image-dimensions.admin.scheduled_enabled_help'),
-    })
-    .registerSetting({
+    }))
+    .setting(() => ({
       setting: 'dshovchko-image-dimensions.scheduled_frequency',
       type: 'select',
       label: app.translator.trans('dshovchko-image-dimensions.admin.scheduled_frequency_label'),
@@ -19,8 +19,8 @@ app.initializers.add('dshovchko/flarum-image-dimensions', () => {
         monthly: app.translator.trans('dshovchko-image-dimensions.admin.frequency_monthly'),
       },
       default: 'weekly',
-    })
-    .registerSetting({
+    }))
+    .setting(() => ({
       setting: 'dshovchko-image-dimensions.scheduled_mode',
       type: 'select',
       label: app.translator.trans('dshovchko-image-dimensions.admin.scheduled_mode_label'),
@@ -31,20 +31,21 @@ app.initializers.add('dshovchko/flarum-image-dimensions', () => {
         full: app.translator.trans('dshovchko-image-dimensions.admin.mode_full'),
       },
       default: 'fast',
-    })
-    .registerSetting({
+    }))
+    .setting(() => ({
       setting: 'dshovchko-image-dimensions.scheduled_chunk',
       type: 'number',
       label: app.translator.trans('dshovchko-image-dimensions.admin.scheduled_chunk_label'),
       help: app.translator.trans('dshovchko-image-dimensions.admin.scheduled_chunk_help'),
       min: 1,
       default: 100,
-    })
-    .registerSetting({
+    }))
+    .setting(() => ({
       setting: 'dshovchko-image-dimensions.scheduled_emails',
       type: 'text',
       label: app.translator.trans('dshovchko-image-dimensions.admin.scheduled_emails_label'),
       help: app.translator.trans('dshovchko-image-dimensions.admin.scheduled_emails_help'),
       placeholder: 'admin@example.com, moderator@example.com',
-    });
-});
+    })),
+];
+

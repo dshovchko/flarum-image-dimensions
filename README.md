@@ -19,8 +19,10 @@ A Flarum extension that automatically adds `width` and `height` attributes to im
 ## Installation
 
 ```bash
-composer require dshovchko/flarum-image-dimensions
+composer require dshovchko/flarum-image-dimensions:^2.0
 ```
+
+> For Flarum 1.x support, use version `^1.5`: `composer require dshovchko/flarum-image-dimensions:^1.5`
 
 ## Usage
 
@@ -98,8 +100,8 @@ Adding `width` and `height` attributes to images:
 
 ## Requirements
 
-- Flarum ^1.0
-- PHP 7.4+
+- Flarum ^2.0
+- PHP 8.3+
 
 ## Links
 
